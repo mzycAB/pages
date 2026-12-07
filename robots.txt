@@ -1,7 +1,8 @@
 # 主站：https://mzyc.pages.dev（Cloudflare Pages）
-# 同一份文件也会被 GitHub Pages 以 /WEB/robots.txt 提供。项目页的 robots.txt 不在域名根目录
-# （https://mzycab.github.io/robots.txt），按规范爬虫不会读取它，所以那边不靠 robots 控制；
-# 两个域名靠每个页面的 <link rel="canonical"> 统一指回主站来去重。
+# 同一份文件也会被 GitHub Pages 以 /pages/robots.txt 提供。项目页的 robots.txt 不在域名根目录
+# （https://mzycab.github.io/robots.txt），按规范爬虫不会读取它，所以那边不靠 robots 控制：
+# GitHub Pages 上的镜像页由 js/main.js 在非主站域名下动态注入 <meta name="robots" content="noindex">，
+# 搜索结果里只保留主站；两个域名另靠每个页面的 <link rel="canonical"> 统一指回主站来去重。
 # sitemap 只能引用同站点地址，跨域（github.io）的 sitemap 会被忽略，故只列主站这一份。
 User-agent: *
 Allow: /

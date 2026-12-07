@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mzycTransit — Minecraft 1.20.4 城市交通设施装饰模组</title>
+<meta name="description" content="mzycTransit 是面向 Minecraft 1.20.4 / Fabric 的城市交通设施装饰模组：九种四向朝向杆件、圆框红绿灯（南北 / 东西 / 全能）、圆框横型红绿灯与人行道信号灯，按世界时间同步运行 60 秒相位循环，中灯位以七段数码管显示倒计时，点亮时发光等级 15。">
+<!-- 换过图标后，把 ?v= 的数字 +1，否则浏览器标签页会一直用缓存的旧图标 -->
+<link rel="icon" type="image/png" sizes="128x128" href="assets/mt-icon.png?v=1">
+<link rel="stylesheet" href="css/style.css">
+
+<!-- ===== SEO：规范地址 + 社交分享卡片 ===== -->
+<link rel="canonical" href="https://mzyc.pages.dev/mt.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mzycTransit">
+<meta property="og:title" content="mzycTransit — Minecraft 1.20.4 城市交通设施装饰模组">
+<meta property="og:description" content="面向 Fabric 1.20.4 的城市交通设施装饰模组：九种杆件与五种信号灯，红灯绿灯按世界时间同步循环，中灯位显示七段数码管倒计时。">
+<meta property="og:url" content="https://mzyc.pages.dev/mt.html">
+<meta property="og:image" content="https://mzyc.pages.dev/assets/mt-icon.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="mzycTransit — Minecraft 1.20.4 城市交通设施装饰模组">
+<meta name="twitter:description" content="面向 Fabric 1.20.4 的城市交通设施装饰模组：杆件与信号灯，按世界时间同步循环，中灯位显示七段数码管倒计时。">
+<meta name="twitter:image" content="https://mzyc.pages.dev/assets/mt-icon.png">
+
+<!-- ===== SEO：结构化数据（JSON-LD）===== -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://mzyc.pages.dev/#website",
+      "url": "https://mzyc.pages.dev/",
+      "name": "mzycAB 的作品",
+      "inLanguage": "zh-CN"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://mzyc.pages.dev/mt.html#mod",
+      "name": "mzycTransit",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "description": "面向 Minecraft 1.20.4 / Fabric 的城市交通设施装饰模组：九种四向朝向杆件、圆框红绿灯（南北 / 东西 / 全能）、圆框横型红绿灯与人行道信号灯；信号灯按世界时间同步运行 60 秒相位循环，中灯位以七段数码管显示倒计时。",
+      "url": "https://mzyc.pages.dev/mt.html",
+      "image": "https://mzyc.pages.dev/assets/mt-icon.png",
+      "author": [
+        { "@type": "Person", "name": "crazyjinzai" },
+        { "@type": "Person", "name": "mzycAB", "url": "https://github.com/mzycAB" }
+      ],
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<!-- ===================== 顶部导航 ===================== -->
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a class="brand" href="#top">
+      <span class="brand-logo"><img src="assets/mt-icon.png?v=1" alt="mzycTransit 图标"></span>
+      <span class="brand-text">
+        <span class="brand-name">mzycTransit</span>
+        <span class="brand-sub">Traffic Facility Props</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" id="mainNav">
+      <a href="#blocks">方块与功能</a>
+      <a href="#cycle">运行机制</a>
+      <a href="#download">获取</a>
+      <a href="index.html">其他项目</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn-dl more" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+        <span>其他项目</span>
+      </a>
+      <a class="btn-dl github" href="https://github.com/mzycAB/mzycTransit" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a class="btn-dl curse" href="https://www.curseforge.com/minecraft/mc-mods/mzyctransit/preview" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 3 6.5v11L12 22l9-4.5v-11L12 2Zm0 2.3 6.5 3.2L12 10.8 5.5 7.5 12 4.3ZM5 9.3l6 3v6.4l-6-3V9.3Zm8 9.4v-6.4l6-3v6.4l-6 3Z"/></svg>
+        <span>CurseForge</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ===================== Hero ===================== -->
+<section class="hero" id="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-title-row reveal">
+          <span class="hero-logo"><img src="assets/mt-icon.png?v=1" alt="mzycTransit 模组图标"></span>
+          <h1>mzycTransit</h1>
+        </div>
+        <p class="hero-lead reveal d1">
+          mzycTransit 是面向 <strong>Minecraft 1.20.4 / Fabric</strong> 的城市交通设施装饰模组。
+          模组提供<strong>四向朝向</strong>的杆件与信号灯共 <strong>14 种方块</strong>：
+          九种灰色与白色杆件，以及<strong>圆框红绿灯</strong>（南北 / 东西 / 全能三种变体）、
+          圆框横型红绿灯与人行道信号灯。信号灯按<strong>世界时间</strong>推进 60 秒相位循环，
+          点亮时以 <strong>15 级亮度</strong>发光，并在中灯位以<strong>七段数码管</strong>显示倒计时。
+        </p>
+
+        <div class="hero-badges reveal d3">
+          <span class="chip c-blue"><i class="dot"></i>Fabric 1.20.4</span>
+          <span class="chip c-cyan"><i class="dot"></i>需要 Fabric API</span>
+          <span class="chip c-green"><i class="dot"></i>14 种方块</span>
+          <span class="chip c-amber"><i class="dot"></i>60 秒同步相位循环</span>
+          <span class="chip c-violet"><i class="dot"></i>七段数码管倒计时</span>
+          <span class="chip c-rose"><i class="dot"></i>碰撞箱与建模一致</span>
+        </div>
+
+        <div class="hero-cta reveal d4">
+          <a class="btn btn-primary" href="#download">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
+            获取模组
+          </a>
+          <a class="btn btn-ghost" href="#blocks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            查看功能
+          </a>
+        </div>
+      </div>
+
+      <!-- 与 mbm.html / cmt.html 同一套版式：右侧纯色方框 -->
+      <div class="stage reveal d2" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 方块与功能 ===================== -->
+<section id="blocks">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow blue">功能总览</span>
+      <h2>杆件、信号灯与运行机制</h2>
+      <p>模组内容分为杆件与信号灯两类。杆件用于搭建悬臂、门架与路口结构；信号灯提供完整的灯色相位、倒计时与开关机行为。以下按功能逐项列出。</p>
+    </div>
+
+    <div class="feature-grid">
+
+      <article class="fcard reveal">
+        <div class="ic i-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M4 8h16"/><path d="M7 8v6M17 8v6"/></svg></div>
+        <h3>四向朝向</h3>
+        <p>全部 14 种方块均为水平四向方块，放置时自动对齐玩家所在方向，灯头可朝向任意一条车道；杆件可按朝向组合成悬臂、门架与完整路口。</p>
+        <div class="tags"><span class="tag">facing 四向</span><span class="tag">放置即对齐</span></div>
+      </article>
+
+      <article class="fcard reveal d1">
+        <div class="ic i-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V3M18 21V3"/><path d="M6 7h12M6 12h12M6 17h12"/></svg></div>
+        <h3>九种杆件</h3>
+        <p>粗灰色圆杆、细灰色杆、细灰色弯杆、细灰色横杆、细灰色横臂与粗灰色横臂（各带支架）、粗灰色圆杆（底座）、粗灰色圆杆（半砖）、灰色横杆，均为独立方块，按 1 格 = 1 米实尺建模。</p>
+        <div class="tags"><span class="tag cyan">灰色</span><span class="tag cyan">白色</span><span class="tag cyan">9 种</span></div>
+      </article>
+
+      <article class="fcard reveal d2">
+        <div class="ic i-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="5"/><circle cx="12" cy="6.6" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17.4" r="1.6"/></svg></div>
+        <h3>圆框红绿灯三种变体</h3>
+        <p>南北向、东西向与全能三种。南北向与东西向为互补相位，同一路口各放一个即可形成标准的双向放行；全能为常灭静态版本，不参与循环，用于关闭或装饰状态的信号。</p>
+        <div class="tags"><span class="tag amber">南北</span><span class="tag amber">东西</span><span class="tag amber">全能</span></div>
+      </article>
+
+      <article class="fcard reveal">
+        <div class="ic i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+        <h3>按世界时间推进的相位循环</h3>
+        <p>灯色由世界时间推进，同一服务器内所有信号灯在同一瞬间切换，不依赖红石信号，也不需要方块实体计时。关机后再次开机，会从当前相位继续同步运行。</p>
+        <div class="tags"><span class="tag green">全服同步</span><span class="tag green">无需红石</span></div>
+      </article>
+
+      <article class="fcard reveal d1">
+        <div class="ic i-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="7" height="12" rx="1.4"/><rect x="13" y="6" width="7" height="12" rx="1.4"/><path d="M6 9h3M15 9h3M6 15h3M15 15h3"/></svg></div>
+        <h3>七段数码管倒计时</h3>
+        <p>中灯位以七段数码管显示剩余秒数：绿灯最后 10 秒自 10 倒数至 01，红灯最后 15 秒自 15 倒数至 01，每秒一跳；绿灯数字为绿色、红灯数字为红色，其余时间不显示数字。</p>
+        <div class="tags"><span class="tag violet">10 → 01</span><span class="tag violet">15 → 01</span><span class="tag violet">每秒一跳</span></div>
+      </article>
+
+      <article class="fcard reveal d2">
+        <div class="ic i-rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></div>
+        <h3>发光与开关机</h3>
+        <p>点亮状态的灯镜以 15 级亮度发光，关机状态为 0 级；手持石斧右键可切换开机与关机。灯镜为独立的发光圆形贴图，配合镂空渲染层显示。</p>
+        <div class="tags"><span class="tag rose">亮度 15</span><span class="tag rose">石斧开关机</span></div>
+      </article>
+
+      <article class="fcard reveal">
+        <div class="ic i-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 10h16M10 4v16"/></svg></div>
+        <h3>碰撞箱与建模一致</h3>
+        <p>碰撞箱由建模中每个 cube 元素的包围盒生成，并按朝向旋转；模型伸出方块格的部分（灯头前沿、灯体上下、弯杆下摆、横臂支架）同样参与碰撞与选中轮廓，与画面保持一致。</p>
+        <div class="tags"><span class="tag">建模生成</span><span class="tag">含伸出部分</span></div>
+      </article>
+
+      <article class="fcard reveal d1">
+        <div class="ic i-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></div>
+        <h3>轻量与稳定的实现</h3>
+        <p>方块不含方块实体，相位由调度刻与世界时间计算；倒计时数字以独立数码管模型与灯镜模型通过 multipart 组合，避免为每个数字复制整份灯体。破坏信号灯时为 16 个取自本方块贴图颜色的碎屑粒子。</p>
+        <div class="tags"><span class="tag cyan">无方块实体</span><span class="tag cyan">multipart 组合</span><span class="tag cyan">16 个碎屑</span></div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 运行机制 ===================== -->
+<section id="cycle" class="soft-bg">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow green">运行机制</span>
+      <h2>相位表与倒计时规则</h2>
+      <p>一个完整周期为 60 秒。南北向与东西向的相位顺序相反，两者在同一路口组合使用时互为补充。全能变体不参与循环，始终保持熄灭。</p>
+    </div>
+
+    <div class="table-scroll reveal">
+      <table class="def-table">
+        <thead>
+          <tr><th>变体</th><th>绿灯</th><th>黄灯</th><th>红灯</th><th>相位顺序</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="v">南北（traffic_light_c3）</td><td>26 秒</td><td>3 秒</td><td>31 秒</td><td>绿 → 黄 → 红，以绿灯开头</td></tr>
+          <tr><td class="v">东西（traffic_light_c3_ew）</td><td>26 秒</td><td>3 秒</td><td>31 秒</td><td>红 → 绿 → 黄，以红灯开头</td></tr>
+          <tr><td class="v">全能（traffic_light_c3_all）</td><td>—</td><td>—</td><td>—</td><td>常灭，不参与循环</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-head reveal d1" style="margin-top:44px;margin-bottom:18px;">
+      <h2 style="font-size:20px;">数码管显示规则</h2>
+    </div>
+
+    <div class="table-scroll reveal d1">
+      <table class="def-table">
+        <thead>
+          <tr><th>相位</th><th>中灯位数码管</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="v">绿灯前 16 秒</td><td>不显示数字</td><td>仅点亮绿灯灯镜。</td></tr>
+          <tr><td class="v">绿灯最后 10 秒</td><td>10 → 01</td><td>每秒递减一格，数字为绿色。</td></tr>
+          <tr><td class="v">黄灯 3 秒</td><td>不显示数字</td><td>仅点亮黄灯灯镜，黄灯灯镜为纯色圆形贴图，不带光晕。</td></tr>
+          <tr><td class="v">红灯前 16 秒</td><td>不显示数字</td><td>仅点亮红灯灯镜。</td></tr>
+          <tr><td class="v">红灯最后 15 秒</td><td>15 → 01</td><td>每秒递减一格，数字为红色。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note-box reveal d2" style="margin-top:24px;">
+      <strong>与红石的关系</strong>
+      <ul class="install-list" style="margin-top:10px;">
+        <li>信号灯不接收红石信号，灯色完全由世界时间决定，因此同一服务器内的所有信号灯天然同步。</li>
+        <li>石斧右键用于开机与关机，不改变相位顺序；重新开机后会直接对齐到当前相位。</li>
+        <li>关机期间不参与循环，点亮亮度为 0；开机后恢复 15 级发光。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 获取 ===================== -->
+<section id="download">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow blue">获取</span>
+      <h2>下载与源码</h2>
+      <p>模组发布于 CurseForge，源码托管于 GitHub。两者内容一致，按使用习惯选择即可。</p>
+    </div>
+
+    <div class="dl-grid dl-2">
+
+      <article class="dl-card reveal">
+        <div class="dl-head">
+          <span class="dl-ic ic i-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6.5v11L12 22l9-4.5v-11L12 2Z"/><path d="M3 6.5 12 11l9-4.5M12 11v11"/></svg></span>
+          <div>
+            <div class="dl-title">CurseForge</div>
+            <div class="dl-plat">.jar · Minecraft 1.20.4 + Fabric</div>
+          </div>
+        </div>
+        <p class="dl-desc">模组的发布页面，提供各版本 jar 的下载与更新记录。安装前请确认 Minecraft 版本为 1.20.4，并已安装 Fabric Loader 与 Fabric API。</p>
+        <a class="dl-btn" href="https://www.curseforge.com/minecraft/mc-mods/mzyctransit/preview" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+          前往 CurseForge
+        </a>
+      </article>
+
+      <article class="dl-card reveal d1">
+        <div class="dl-head">
+          <span class="dl-ic ic i-cyan"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></span>
+          <div>
+            <div class="dl-title">GitHub</div>
+            <div class="dl-plat">源码仓库 · 构建脚本与资源</div>
+          </div>
+        </div>
+        <p class="dl-desc">模组源码、资源生成脚本与构建说明均在此仓库。可用于自行构建、查看实现细节或提交问题。</p>
+        <a class="dl-btn" href="https://github.com/mzycAB/mzycTransit" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+          前往 GitHub
+        </a>
+      </article>
+
+    </div>
+
+    <div class="reveal d2" style="margin-top:30px;">
+      <div class="note-box">
+        <strong>安装说明</strong>
+        <ul class="install-list" style="margin-top:10px;">
+          <li>前置：<strong>Minecraft 1.20.4</strong>、<strong>Fabric Loader ≥ 0.19.2</strong>、<strong>Fabric API</strong>，Java 17 及以上。</li>
+          <li>将 mod jar 放入 <code>mods</code> 文件夹；模组含方块与状态同步，<strong>联机时服务端需安装同一版本</strong>。</li>
+          <li>进入游戏后，在创造模式标签「<strong>mzycTransit</strong>」中取用全部 14 种方块。</li>
+          <li>圆框红绿灯放置后<strong>默认开机</strong>并立即对齐当前相位；手持<strong>石斧右键</strong>可关闭或重新开启。</li>
+          <li>模组作者：<strong>crazyjinzai</strong>、<strong>mzycAB</strong>；许可协议为 MIT。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <img src="assets/mt-icon.png?v=1" alt="mzycTransit">
+      <span>mzycTransit</span>
+    </div>
+    <div class="foot-meta">by crazyjinzai &amp; mzycAB · Fabric 1.20.4 · 城市交通设施装饰</div>
+    <div class="foot-links">
+      <a href="index.html">其他项目</a>
+      <a href="mbm.html">mzycBetterMTR</a>
+      <a href="cmt.html">Crab Mzyc Transit</a>
+      <a href="frphi.html">FRPHI</a>
+      <a href="#top">回到顶部</a>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M6 11l6-6 6 6"/></svg>
+</button>
+
+<script src="js/main.js"></script>
+</body>
+</html>

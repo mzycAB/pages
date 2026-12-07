@@ -4,6 +4,19 @@
 (function () {
   'use strict';
 
+  /* ---------- 0. 镜像站去索引 ---------- */
+  /* GitHub Pages 项目页的 robots.txt 不在域名根目录（mzycab.github.io/robots.txt 不是本站的），
+     按规范爬虫不读，那边没法靠 robots.txt 控制；改为非主站域名一律动态注入 noindex，
+     搜索结果里只保留主站 mzyc.pages.dev。主站与本地调试不受影响。 */
+  var isMainSite = window.location.hostname === 'mzyc.pages.dev';
+  var isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  if (!isMainSite && !isLocal) {
+    var noindex = document.createElement('meta');
+    noindex.name = 'robots';
+    noindex.content = 'noindex';
+    document.head.appendChild(noindex);
+  }
+
   /* ---------- 1. 顶栏状态 + 回到顶部 ---------- */
   var header = document.getElementById('siteHeader');
   var toTop = document.getElementById('toTop');
