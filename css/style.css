@@ -1182,20 +1182,4 @@ a.cm-pill:hover { color: #fff; text-decoration: none; }
   .dl-grid.dl-3 { grid-template-columns: 1fr; }
 }
 
-/* ============================================================
-   子页面补充（cmt.html）
-   ============================================================ */
-/* 「视频与社区」只有 3 张卡（抖音 / B 站 / QQ），列数单独给一套断点。
-   规则放在文件最末尾，保证小屏断点能压住上面的 4 列规则。 */
-.cm-grid.three { grid-template-columns: repeat(3, 1fr); }
-@media (max-width: 1100px) {
-  .cm-grid.three { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 900px) {
-  .cm-grid.three { grid-template-columns: 1fr; }
-}
-
-/* 顶栏 Modrinth 按钮：与 CurseForge 同款蓝底白字 */
-.btn-dl.modrinth { background: var(--blue); color: #fff; border-color: var(--blue); }
-.btn-dl.modrinth:hover { background: var(--blue-d); border-color: var(--blue-d); color: #fff; }
 

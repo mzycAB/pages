@@ -11,11 +11,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mzyc.pages.dev/cmt.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mzyc.pages.dev/frphi.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
