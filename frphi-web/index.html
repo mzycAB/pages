@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>FRPHI · 网页制谱器</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<!-- 16:9 逻辑舞台，随窗口等比缩放 -->
+<div id="viewport">
+<div id="stage" aria-label="FRPHI">
+
+<!-- ============================================================ 主界面 ============================================================ -->
+<section id="homeView" class="view active">
+  <div id="homeScroll" class="home-scroll">
+    <div class="home-inner">
+      <div id="tabBar" class="tab-bar"></div>
+
+      <div class="home-title" id="txtTitle">FRPHI · 制谱器</div>
+      <div class="home-meta-row">
+        <span id="txtCreated" class="home-meta">创建时间：—</span>
+        <span id="txtLastMod" class="home-meta">修改时间：—</span>
+      </div>
+      <div class="home-sub">导入素材，填写信息，点开始后跟着音乐敲击即可自动生成谱面</div>
+
+      <div class="btn-pair">
+        <button class="pick-btn" id="btnPickMusic"><span class="pick-ico">♪</span><span class="pick-txt">选择音视频</span></button>
+        <button class="pick-btn" id="btnPickImage"><span class="pick-ico">▣</span><span class="pick-txt">选择背景图</span></button>
+      </div>
+      <div id="txtMusic" class="asset-line">音频：未选择</div>
+      <div id="txtImage" class="asset-line">背景：未选择</div>
+
+      <div class="field-row two">
+        <div class="field-col"><label class="field-label">曲名</label><input id="editName" class="field-input" placeholder="歌曲名称" autocomplete="off" spellcheck="false"></div>
+        <div class="field-col"><label class="field-label">曲师</label><input id="editComposer" class="field-input" placeholder="作者名称" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="field-row two">
+        <div class="field-col"><label class="field-label">谱师</label><input id="editCharter" class="field-input" placeholder="可选，留空则不填" autocomplete="off" spellcheck="false"></div>
+        <div class="field-col"><label class="field-label">难度</label><input id="editLevel" class="field-input" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="field-row three">
+        <div class="field-col"><label class="field-label">BPM</label><input id="editBpm" class="field-input" placeholder="120" inputmode="decimal" autocomplete="off"></div>
+        <div class="field-col"><label class="field-label">BPM 偏移</label><input id="editBpmOffset" class="field-input" placeholder="0" inputmode="decimal" autocomplete="off"></div>
+        <div class="field-col"><label class="field-label">流速</label><input id="editSpeed" class="field-input" placeholder="1.0" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="field-row two">
+        <div class="field-col">
+          <label class="field-label">判定线位置（%）</label>
+          <div class="inline-field">
+            <input id="editLinePos" class="field-input" placeholder="60" inputmode="numeric" autocomplete="off">
+            <button id="btnDetectBpm" class="outline-btn sm">检测 BPM</button>
+          </div>
+        </div>
+        <div class="field-col">
+          <label class="field-label">延迟（ms）</label>
+          <div class="inline-field">
+            <input id="editDelay" class="field-input" placeholder="可为负，如 -40" inputmode="numeric" autocomplete="off">
+            <button id="btnCalibrate" class="outline-btn lg">延迟校准</button>
+          </div>
+        </div>
+      </div>
+      <div class="field-row two">
+        <div class="field-col"><label class="field-label">横线数（每拍分几格）</label><input id="editHLines" class="field-input" placeholder="4" inputmode="numeric" autocomplete="off"></div>
+        <div class="field-col"><label class="field-label">竖线数（左右几个位置）</label><input id="editVLines" class="field-input" placeholder="8" inputmode="numeric" autocomplete="off"></div>
+      </div>
+
+      <button id="btnStart" class="start-btn">开始录制</button>
+      <div class="home-bottom-space"></div>
+    </div>
+  </div>
+
+  <button id="btnImport" class="fab">＋</button>
+  <div id="sideBar" class="side-bar left"></div>
+  <div id="sideBarTouch" class="side-bar-touch left"></div>
+  <div id="sideBarRight" class="side-bar right"></div>
+  <div id="sideBarRightTouch" class="side-bar-touch right"></div>
+
+  <div id="drawerScrim" class="scrim hidden"></div>
+  <div id="drawerPanel" class="drawer-panel hidden">
+    <div class="drawer-title">项目</div>
+    <div id="drawerScroll" class="drawer-scroll"><div id="drawerList" class="drawer-list"></div></div>
+  </div>
+  <div id="drawerDivider" class="drawer-divider hidden"></div>
+  <div id="rightPanel" class="right-panel hidden"><div id="rightPanelBody" class="right-panel-body"></div></div>
+</section>
+
+<!-- ============================================================ 选曲页 ============================================================ -->
+<section id="playView" class="view">
+  <div id="playBg" class="play-bg"></div>
+  <div class="play-content">
+    <div class="play-left">
+      <div id="playListScroll" class="play-list-scroll"><div id="playList" class="play-list"></div></div>
+      <button id="btnPlayStart" class="play-start">START</button>
+    </div>
+    <div class="play-right"><div id="playCover" class="play-cover"></div></div>
+  </div>
+  <div id="sideBarRightPlay" class="side-bar right play"></div>
+  <div id="sideBarRightPlayTouch" class="side-bar-touch right play"></div>
+</section>
+
+<!-- ============================================================ 编辑 / 打歌页 ============================================================ -->
+<section id="recordView" class="view">
+  <canvas id="recordCanvas" class="record-canvas"></canvas>
+
+  <!-- 判定线编辑区（右上角） -->
+  <div id="linePanelGroup" class="line-panel-group hidden">
+    <div id="lineEditPanel" class="edit-float-panel">
+      <div class="ef-row">
+        <div class="ef-cell"><div class="ef-label">图层</div><input id="editLayer" class="ef-input" inputmode="numeric"></div>
+        <div class="ef-cell"><div class="ef-label">透明度</div><input id="editAlpha" class="ef-input" inputmode="decimal"></div>
+        <div class="ef-cell"><div class="ef-label">角度°</div><input id="editAngle" class="ef-input" inputmode="decimal"></div>
+        <div class="ef-cell"><div class="ef-label">缩放</div><input id="editLineScale" class="ef-input" value="1" inputmode="decimal"></div>
+      </div>
+      <div class="ef-row" style="margin-top:5px">
+        <div class="ef-cell"><div class="ef-label" id="txtSpeedLabel">流速</div><input id="editLineSpeed" class="ef-input" inputmode="decimal"></div>
+        <div class="ef-cell"><div class="ef-label">X</div><input id="editLX" class="ef-input" inputmode="decimal"></div>
+        <div class="ef-cell"><div class="ef-label">Y</div><input id="editLY" class="ef-input" inputmode="decimal"></div>
+        <button id="btnLineText" class="ef-btn hidden">文字</button>
+      </div>
+    </div>
+    <div id="textAnimDivider" class="black-divider hidden"></div>
+    <div id="textAnimPanel" class="edit-float-panel text-anim hidden">
+      <div class="ef-label">文字动画</div>
+      <div class="ef-anim-row"><span class="ef-anim-name">入场</span><button id="btnEnterFx" class="ef-btn w52">渐显</button><input id="editEnterMs" class="ef-input flex" value="0.3" inputmode="decimal"><span class="ef-unit">秒</span></div>
+      <div class="ef-anim-row"><span class="ef-anim-name">出场</span><button id="btnExitFx" class="ef-btn w52">渐隐</button><input id="editExitMs" class="ef-input flex" value="0.3" inputmode="decimal"><span class="ef-unit">秒</span></div>
+      <button id="btnApplyAllText" class="ef-apply">应用全部</button>
+    </div>
+  </div>
+
+  <!-- 噪域编辑面板（右上角） -->
+  <div id="noiseEditPanel" class="edit-float-panel noise hidden">
+    <div class="ef-row">
+      <button id="btnNoiseKey" class="ef-btn w60">关键帧</button>
+      <button id="btnNoiseVisible" class="ef-btn w52">显示</button>
+      <button id="btnNoiseWarning" class="ef-btn w60">真噪域</button>
+    </div>
+    <div class="ef-row" style="margin-top:5px">
+      <div class="ef-cell"><div class="ef-label">X</div><input id="noiseX" class="ef-input" inputmode="decimal"></div>
+      <div class="ef-cell"><div class="ef-label">Y</div><input id="noiseY" class="ef-input" inputmode="decimal"></div>
+      <button id="btnNoiseClose" class="ef-btn w60">关闭</button>
+    </div>
+  </div>
+
+  <!-- 顶部栏 -->
+  <div id="topBar" class="top-bar">
+    <div class="top-row">
+      <button id="btnBack" class="bar-btn dark">退出</button>
+      <button id="btnSave" class="bar-btn dark">保存</button>
+      <button id="btnPlayer" class="bar-btn dark">玩家列表</button>
+      <div id="recTitle" class="rec-title">曲名</div>
+      <button id="btnAi" class="bar-btn transparent ai">AI</button>
+      <button id="btnOther" class="bar-btn transparent">其他</button>
+      <button id="btnExport" class="bar-btn transparent wide">导出谱面</button>
+    </div>
+    <div id="txtInfo" class="rec-info">BPM 120 · 已放 0</div>
+    <div class="seek-row">
+      <input id="seekBar" class="seek-bar" type="range" min="0" max="60000" value="0" step="1">
+      <span id="txtTime" class="rec-time">00:00:00-00:00:00</span>
+    </div>
+  </div>
+
+  <!-- 底部栏 -->
+  <div id="bottomBar" class="bottom-bar">
+    <div class="bottom-row">
+      <div class="seg-group weight2">
+        <button id="btnPass1" class="seg-btn on">第一次</button><i class="seg-div"></i>
+        <button id="btnPass2" class="seg-btn">第二次</button><i class="seg-div"></i>
+        <button id="btnPass3" class="seg-btn">第三次</button><i class="seg-div"></i>
+        <button id="btnPass4" class="seg-btn">第四次</button>
+      </div>
+      <button id="btnPlayManual" class="pass-btn">PLAY</button>
+      <button id="btnOther2" class="pass-btn">其他</button>
+    </div>
+    <div class="bottom-row second">
+      <div class="seg-group weight1">
+        <button id="btnCopy" class="seg-btn s12">复制</button><i class="seg-div"></i>
+        <button id="btnPaste" class="seg-btn s12">粘贴</button>
+      </div>
+      <div class="seg-group weight1">
+        <button id="btnUndo" class="seg-btn s12">撤销</button><i class="seg-div"></i>
+        <button id="btnRedo" class="seg-btn s12">重做</button>
+      </div>
+      <button id="btnRestart" class="small-btn">AUTOPLAY</button>
+      <button id="btnPause" class="small-btn">暂停</button>
+    </div>
+  </div>
+
+  <!-- 左右灰条（开关由编辑器控制显隐） -->
+  <div id="edgeBarRight" class="edge-bar right"></div>
+  <div id="edgeBarLeft" class="edge-bar left"></div>
+
+  <!-- 右侧判定线抽屉 -->
+  <div id="linePanel" class="side-panel right hidden">
+    <div id="panelHeader" class="panel-header">
+      <div id="panelTitle" class="panel-title">混合 1 个</div>
+      <div id="panelDots" class="panel-dots"></div>
+    </div>
+    <div id="panelList" class="panel-list"></div>
+    <div id="panelFooter" class="panel-footer"><button id="panelAddBtn" class="panel-add">＋ 新建图层</button></div>
+  </div>
+
+  <!-- 左侧剪贴板面板 -->
+  <div id="clipPanel" class="side-panel left hidden">
+    <div class="panel-header"><div id="clipTitle" class="panel-title">剪贴板 0 条</div></div>
+    <div id="clipList" class="clip-list"></div>
+  </div>
+
+  <!-- 「其他」二级窗口 -->
+  <div id="menuScrim" class="menu-scrim hidden"></div>
+  <div id="menuPanel" class="menu-panel hidden">
+    <div class="menu-scroll">
+      <div id="menuGrid" class="menu-grid">
+        <div class="menu-header span4">编辑</div>
+        <div class="menu-cell"><div class="menu-label">缩放</div><input id="scaleEdit" class="menu-input" value="0.1" inputmode="decimal"></div>
+        <div class="menu-cell"><div class="menu-label">倍速</div><input id="speedEdit" class="menu-input" value="1" inputmode="decimal"></div>
+        <div class="menu-cell"><div class="menu-label">横线数</div><input id="hLinesMenuEdit" class="menu-input" value="4" inputmode="numeric"></div>
+        <div class="menu-cell"><div class="menu-label">竖线数</div><input id="vLinesMenuEdit" class="menu-input" value="8" inputmode="numeric"></div>
+        <div class="menu-cell"><div class="menu-label">BPM</div><input id="bpmMenuEdit" class="menu-input" value="120" inputmode="decimal"></div>
+        <div class="menu-cell"><div class="menu-label">BPM 偏移</div><input id="bpmOffsetMenuEdit" class="menu-input" value="0" inputmode="decimal"></div>
+        <div class="menu-cell"><div class="menu-label">流速</div><input id="menuSpeedEdit" class="menu-input" value="1" inputmode="decimal"></div>
+        <div class="menu-cell"><div class="menu-label">游戏延迟</div><input id="coopDelayEdit" class="menu-input" value="0" inputmode="decimal"></div>
+        <div class="menu-cell"><div class="menu-label">帧率</div><input id="renderFpsEdit" class="menu-input" value="60" inputmode="numeric"></div>
+        <div class="menu-cell"><div class="menu-label">隐藏遮罩</div><button id="btnHideBars" class="menu-btn">关</button></div>
+        <div class="menu-cell"><div class="menu-label">校准</div><button id="btnCalib" class="menu-btn">校准</button></div>
+        <div class="menu-cell"><div class="menu-label">触摸兼容</div><button id="btnCompat" class="menu-btn">关闭</button></div>
+
+        <div class="menu-header span4">操作</div>
+        <div class="menu-cell"><div class="menu-label">快捷操作</div><button id="btnQuickOp" class="menu-btn">关闭</button></div>
+        <div class="menu-cell"><div class="menu-label">隐藏灰条</div><button id="btnHideSideBars" class="menu-btn">关</button></div>
+        <div class="menu-cell"><div class="menu-label">平滑移动</div><button id="btnSmooth" class="menu-btn">关</button></div>
+        <div class="menu-cell"><div class="menu-label">双指缩放</div><button id="btnPinchZoom" class="menu-btn">开</button></div>
+        <div class="menu-cell"><div class="menu-label">音效</div><button id="btnSound" class="menu-btn">关</button></div>
+        <div class="menu-cell"><div class="menu-label">全量模式</div><button id="btnFullMode" class="menu-btn">关闭</button></div>
+        <div class="menu-cell"><div class="menu-label">自动移动</div><button id="btnAutoScroll" class="menu-btn">开</button></div>
+        <div class="menu-cell"><div class="menu-label">音符列表</div><button id="btnNoteInfo" class="menu-btn">关闭</button></div>
+        <div class="menu-cell"><div class="menu-label">快速切换</div><button id="btnQuick" class="menu-btn">关</button></div>
+        <div class="menu-cell"><div class="menu-label">线高亮</div><button id="btnLineHi" class="menu-btn">关</button></div>
+
+        <div class="menu-header span4">判定线 / 制作线</div>
+        <div class="menu-cell"><div class="menu-label">判定线放置线</div><button id="btnPlaceLines" class="menu-btn">单个</button></div>
+        <div class="menu-cell"><div class="menu-label">制作线显示</div><button id="btnGrid" class="menu-btn">横线</button></div>
+        <div class="menu-cell"><div class="menu-label">横向转动</div><button id="btnHRotate" class="menu-btn">关</button></div>
+        <div class="menu-cell"><div class="menu-label">双押贴图</div><button id="btnDoubleHint" class="menu-btn">关</button></div>
+
+        <div class="menu-header span4">音符</div>
+        <div class="menu-cell"><div class="menu-label">反面音符</div><button id="btnReverse" class="menu-btn">关</button></div>
+        <div class="menu-cell"><div class="menu-label">框住反面音符</div><button id="btnShowReverse" class="menu-btn">关</button></div>
+        <div class="menu-cell"><div class="menu-label">假音符</div><button id="btnGhostPlace" class="menu-btn">关</button></div>
+        <div class="menu-cell"><div class="menu-label">显示假音符</div><button id="btnGhostShow" class="menu-btn">显示</button></div>
+        <div class="menu-cell"><div class="menu-label">框住假音符</div><button id="btnGhostFrame" class="menu-btn">关</button></div>
+        <div class="menu-cell"><div class="menu-label">框住重叠音符</div><button id="btnOverlapFrame" class="menu-btn">关</button></div>
+        <div class="menu-cell"><div class="menu-label">真实处理</div><button id="btnRealProcess" class="menu-btn">显示</button></div>
+
+        <div class="menu-header span4">AI</div>
+        <div class="menu-cell"><div class="menu-label">自动写谱</div><button class="menu-btn ai-run" data-mode="0">执行</button></div>
+        <div class="menu-cell"><div class="menu-label">自动修谱</div><button class="menu-btn ai-run" data-mode="1">执行</button></div>
+        <div class="menu-cell"><div class="menu-label">自动缤纷</div><button class="menu-btn ai-run" data-mode="2">执行</button></div>
+      </div>
+    </div>
+  </div>
+
+  <button id="btnShowBars" class="show-bars hidden">≡</button>
+
+  <!-- AI 抽屉 -->
+  <div id="aiScrim" class="ai-scrim hidden"></div>
+  <div id="aiPanel" class="ai-panel hidden">
+    <div class="ai-header">
+      <button id="btnAiUndo" class="ai-small">撤回</button>
+      <button id="btnAiClear" class="ai-small">清空</button>
+      <div class="ai-title">AI 助手</div>
+    </div>
+    <div id="aiMessages" class="ai-messages"></div>
+    <div class="ai-input-bar">
+      <input id="aiInput" class="ai-input" placeholder="给 AI 发消息…" autocomplete="off">
+      <button id="btnAiSend" class="ai-send">发送</button>
+    </div>
+  </div>
+
+  <!-- 打歌暂停菜单 / 重开倒计时 -->
+  <div id="pauseMenu" class="pause-menu hidden">
+    <button id="pauseExit" class="pause-act" title="结束这一局" aria-label="结束这一局"><svg class="pause-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M45.44 14.08 L14.08 32 L45.44 49.92" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="pauseRestart" class="pause-act" title="重新播放" aria-label="重新播放"><svg class="pause-ico" viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(90 32 32)"><path d="M40.96 16.482 A17.92 17.92 0 1 1 23.04 16.482" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linecap="round"/><path d="M30.245 12.322 L20.544 12.159 L25.536 20.805 Z" fill="currentColor"/></g></svg></button>
+    <button id="pauseContinue" class="pause-act" title="继续播放" aria-label="继续播放"><svg class="pause-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M18.56 14.08 L18.56 49.92 L49.92 32 Z" fill="currentColor"/></svg></button>
+  </div>
+  <div id="countdownOverlay" class="countdown hidden"></div>
+
+  <!-- 结算界面 -->
+  <div id="endingOverlay" class="ending hidden">
+    <div id="endingTitleRow" class="ending-title-row"><span id="endingTitle" class="ending-title"></span><span id="endingLevel" class="ending-level"></span></div>
+    <button id="endingRetry" class="ending-btn retry">重来</button>
+    <button id="endingProceed" class="ending-btn proceed">继续</button>
+    <div id="endingStats" class="ending-stats"></div>
+    <div id="endingCover" class="ending-cover"></div>
+  </div>
+
+  <!-- 音符信息面板（音符列表模式） -->
+  <div id="noteInfoPanel" class="note-info hidden">
+    <div class="ni-col1">
+      <button id="niDelete" class="ni-side danger">删除</button>
+      <button id="niMirror" class="ni-side">X镜像</button>
+      <button id="niClose" class="ni-side">关闭</button>
+    </div>
+    <div class="ni-col2">
+      <div id="niHead" class="ni-head">单个音符</div>
+      <div class="ni-title">类型</div>
+      <div class="ni-chips" data-group="type"><button data-v="1">蓝键</button><button data-v="2">长条</button><button data-v="3">红键</button><button data-v="4">黄键</button></div>
+      <div class="ni-title">方向与真假</div>
+      <div class="ni-chips" data-group="above"><button data-v="1">正面</button><button data-v="0">反面</button></div>
+      <div class="ni-chips" data-group="fake"><button data-v="0">真音符</button><button data-v="1">假音符</button></div>
+      <div class="ni-title">时间（ms）与 X 坐标（-675~675）</div>
+      <div class="ni-pair"><label>起<input id="niStart" class="ni-input" inputmode="decimal"></label><label>止<input id="niEnd" class="ni-input" inputmode="decimal"></label></div>
+      <div class="ni-pair"><label>X<input id="niX" class="ni-input" inputmode="decimal"></label><label>速度<input id="niSpeed" class="ni-input" inputmode="decimal"></label></div>
+      <div class="ni-title">大小 / 透明度（0~255）</div>
+      <div class="ni-pair"><label>大小<input id="niSize" class="ni-input" inputmode="decimal"></label><label>透明度<input id="niAlpha" class="ni-input" inputmode="decimal"></label></div>
+      <div class="ni-title">纵向偏移 / 可见时间（秒）</div>
+      <div class="ni-pair"><label>Y偏移<input id="niYoff" class="ni-input" inputmode="decimal"></label><label>可见时间<input id="niVis" class="ni-input" inputmode="decimal"></label></div>
+      <div class="ni-title">判定范围（1 = 正常）</div>
+      <div class="ni-pair"><label>判定范围<input id="niJudgeArea" class="ni-input" inputmode="decimal"></label></div>
+      <div class="ni-title">颜色 R,G,B（空 = 原色）</div>
+      <div class="ni-pair"><label>音符颜色<input id="niTint" class="ni-input" placeholder="R,G,B"></label><label>特效颜色<input id="niTintHit" class="ni-input" placeholder="R,G,B"></label></div>
+      <div class="ni-title">打击音效</div>
+      <button id="niSound" class="ni-wide">默认音效</button>
+      <div class="ni-title">多选时数值怎么改</div>
+      <div class="ni-chips" data-group="delta"><button data-v="0">设为</button><button data-v="1">增减 ±</button></div>
+    </div>
+    <button id="niApply" class="ni-apply">应用到 0 个音符</button>
+  </div>
+
+  <!-- 联机玩家列表窗口（Tab 或点「玩家列表」打开） -->
+  <div id="playerWindow" class="player-window hidden">
+    <div class="pw-head"><span id="pwTitle" class="pw-title">玩家列表</span><button id="pwClose" class="pw-btn">关闭</button></div>
+    <div id="pwStatus" class="pw-status"></div>
+    <div id="pwList" class="pw-list"></div>
+    <div class="pw-row"><input id="pwChatInput" class="ef-input" style="flex:1" placeholder="聊两句…" autocomplete="off"><button id="pwChatSend" class="pw-btn">发送</button></div>
+    <div id="pwChatLog" class="pw-chat"></div>
+    <div id="pwActions" class="pw-row"></div>
+  </div>
+
+  <!-- 打歌中的 HUD 播放暂停点由 Canvas 绘制；侧边灰色把手见 edge-bar -->
+</section>
+
+<!-- ============================================================ 延迟校准 ============================================================ -->
+<section id="calibView" class="view">
+  <canvas id="calibCanvas" class="calib-canvas"></canvas>
+  <div class="calib-top">
+    <button id="btnCalibBack" class="calib-back">返回</button>
+    <div class="calib-title">延迟校准</div>
+    <div id="txtCalibDesc" class="calib-desc">跟着节奏「嗒嗒嗒嗒—滴」，听到「滴」就点一下屏幕。前几下音符可能比声音早到线（耳机输出延迟），几次之后会自动对齐。</div>
+    <div id="txtCalibProgress" class="calib-progress">0 / 10</div>
+  </div>
+  <div class="calib-bottom">
+    <div id="txtCalibResult" class="calib-result"></div>
+    <div class="calib-actions">
+      <button id="btnCalibApply" class="calib-apply hidden">应用</button>
+      <button id="btnCalibRetry" class="calib-retry">重来</button>
+    </div>
+  </div>
+</section>
+
+<!-- 通用轻提示（Android 的 toast，仅用于少量系统级反馈） -->
+<div id="toast" class="toast hidden"></div>
+<!-- 通用对话框 -->
+<div id="modalRoot" class="modal-root hidden"></div>
+<!-- 文件选择器 -->
+<input id="filePicker" type="file" class="hidden-input">
+
+</div><!-- /stage -->
+</div><!-- /viewport -->
+
+<script src="vendor/jszip.min.js"></script>
+<!-- 内嵌打击音效/隐私文本（file:// 下无需 fetch） -->
+<script src="js/sfx-data.js"></script>
+<!-- 内嵌内置贴图 data URL（file:// 下读本地 png 会污染 canvas，像素画板/资源包用） -->
+<script src="js/tex-data.js"></script>
+<!-- 由 js/app.js 及其模块打包出的经典脚本（无需 ES Module / HTTP 服务器，双击 index.html 即可运行） -->
+<script src="js/bundle.js"></script>
+</body>
+</html>
